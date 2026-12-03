@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Editar Portal — FMG Brasil</title>
+<link rel="icon" href="../img/marca-fmg.png">
+<link rel="preconnect" href="https://rxnxkoaajhhadcuiugav.supabase.co">
+<link rel="stylesheet" href="../assets/portal.css">
+<link rel="stylesheet" href="../assets/admin.css">
+</head>
+<body class="adm">
+
+<div class="adm-topo">
+  <a href="../" class="adm-marca" title="Ver o portal">
+    <img class="so-claro" src="../img/logo-fmg-claro.png" alt="FMG Brasil">
+    <img class="so-escuro" src="../img/logo-fmg-escuro.png" alt="FMG Brasil">
+  </a>
+  <span class="adm-titulo">Editar portal</span>
+  <div class="adm-conta" id="conta" hidden>
+    <span id="contaEmail"></span>
+    <button type="button" class="adm-btn" id="sair">Sair</button>
+  </div>
+</div>
+
+<section class="adm-login" id="telaLogin" hidden>
+  <h1>Entrar para editar o Portal de Atalhos</h1>
+  <p class="adm-dica">Use o mesmo e-mail e senha do Hub Central.</p>
+  <form id="formLogin" novalidate>
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" autocomplete="username" required>
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+    <p class="adm-erro" id="erroLogin" role="alert" hidden></p>
+    <button type="submit" class="adm-btn adm-btn-primario" id="entrar">Entrar</button>
+  </form>
+  <p class="adm-dica">Esqueceu a senha? Ela é a mesma do <a href="https://fmgbrasil.dev.br/login" target="_blank" rel="noopener">Hub Central</a>: redefina por lá.</p>
+</section>
+
+<section class="adm-login" id="telaSemPermissao" hidden>
+  <h1>Sem permissão para editar</h1>
+  <p>O usuário <b id="semPermEmail"></b> entrou, mas não está na lista de editores do portal.</p>
+  <button type="button" class="adm-btn" id="sair2">Entrar com outro usuário</button>
+</section>
+
+<p class="adm-carregando" id="telaCarregando">Carregando...</p>
+
+<main class="adm-main" id="telaEditor" hidden>
+  <div class="adm-barra">
+    <div class="adm-abas" role="tablist" aria-label="Página">
+      <button type="button" role="tab" class="adm-aba" data-pagina="principal" aria-selected="true">Página principal</button>
+      <button type="button" role="tab" class="adm-aba" data-pagina="extra" aria-selected="false">Página extra</button>
+    </div>
+    <div class="adm-acoes">
+      <span class="adm-status" id="status" role="status"></span>
+      <button type="button" class="adm-btn" id="versoes">Versões anteriores</button>
+      <button type="button" class="adm-btn" id="descartar" disabled>Descartar alterações</button>
+      <button type="button" class="adm-btn adm-btn-primario" id="salvar" disabled>Salvar</button>
+    </div>
+  </div>
+  <p class="adm-erro" id="erroEditor" role="alert" hidden></p>
+  <p class="adm-dica" id="dicaPagina"></p>
+  <div id="editor"></div>
+  <button type="button" class="adm-btn adm-novo-card" id="novoCard">+ Novo card</button>
+</main>
+
+<dialog class="adm-dialogo" id="dlgVersoes" aria-labelledby="dlgVersoesTitulo">
+  <div class="adm-dialogo-topo">
+    <h2 id="dlgVersoesTitulo">Versões anteriores</h2>
+    <button type="button" class="adm-btn" id="fecharVersoes">Fechar</button>
+  </div>
+  <p class="adm-dica">Cada vez que você salva, a versão que estava no ar fica guardada aqui (até 50). Ao abrir uma versão, ela vai para o editor: confira e clique em Salvar para colocá-la no ar.</p>
+  <ul class="adm-versoes" id="listaVersoes"></ul>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/admin.js"></script>
+</body>
+</html>

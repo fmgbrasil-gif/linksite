@@ -1,47 +1,60 @@
 # Portal de Atalhos — FMG
 
-Site estático com caixas de departamentos contendo atalhos para os sistemas da empresa.
+Site com caixas (cards) de departamentos contendo atalhos para os sistemas da empresa, publicado em
+https://fmgbrasil-gif.github.io/linksite/.
 
-Não precisa de servidor nem instalação: é um único arquivo `index.html` que funciona aberto direto no navegador.
+| Página | Endereço |
+| --- | --- |
+| Principal | `/linksite/` |
+| Extra (não aparece na principal) | `/linksite/extra/` |
+| Painel de edição | `/linksite/admin/` (link "Editar portal" no rodapé da principal) |
 
-## Como usar
+## Como editar os links
 
-1. Baixe o arquivo `index.html` (ou clone este repositório).
-2. Dê dois cliques em `index.html` — ele abre no navegador.
-3. Opcional: hospede no GitHub Pages, em uma intranet ou em qualquer pasta compartilhada da rede.
+Abra o **painel de edição** e entre com o mesmo e-mail e senha do Hub Central. Só os e-mails cadastrados como
+editores conseguem salvar. Lá dá para criar, renomear, mudar a cor, reordenar e excluir cards, subpastas e links
+das duas páginas. Ao clicar em **Salvar**, a alteração já aparece no site (quem estiver com o portal aberto vê ao
+recarregar).
 
-## Como adicionar/editar departamentos e links
+- **Desfazer:** *Descartar alterações* volta ao que está no ar; *Versões anteriores* guarda as últimas 50 versões de
+  cada página — abra uma e clique em Salvar para colocá-la de volta no ar.
+- Um card sem nenhum link não aparece no site.
+- Endereços precisam começar com `http://` ou `https://` (o painel completa sozinho quando você digita só `site.com.br`).
 
-Abra o `index.html` em um editor de texto (Bloco de Notas, VS Code...) e procure a lista `DEPARTAMENTOS` no início do `<script>`. Cada departamento segue este formato:
+## Onde ficam os dados
 
-```js
-{
-  nome:  "Nome do departamento",
-  cor:   "#3b6fd4",         // cor do cabeçalho da caixa
-  links: [
-    { nome: "Nome do atalho", url: "https://exemplo.com" },
-    { nome: "Outro atalho",   url: "https://exemplo.com/sistema" },
-  ]
-},
+Os links ficam no Supabase, no projeto **Hub Central** (`g-Client-v3`), numa área própria (`linkhub`) separada das
+tabelas do Hub Central:
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `linkhub.paginas` | Cards, subpastas e links de cada página (`principal` e `extra`) |
+| `linkhub.historico` | Versão anterior de cada página a cada salvamento (últimas 50) |
+| `linkhub.editores` | E-mails que podem editar |
+
+O site lê e grava só pelas funções `public.linkhub_pagina` (leitura pública), `linkhub_salvar`, `linkhub_historico`,
+`linkhub_versao` e `linkhub_sou_editor` (estas exigem login de editor). O banco recusa endereços que não sejam
+`http(s)://` e cores fora do formato `#rrggbb`.
+
+**Novo editor:** a pessoa precisa ter usuário no Hub Central; depois, no SQL Editor do Supabase:
+
+```sql
+insert into linkhub.editores (email) values ('nome@fmgbrasil.com.br');
 ```
 
-Para separar os atalhos de uma caixa em subpastas recolhíveis, use `subpastas` no lugar de (ou junto com) `links`:
+Se o Supabase estiver fora do ar, o site usa a última versão que o navegador já viu ou, na primeira visita, a cópia
+de segurança em `dados/principal.json` e `dados/extra.json` (a lista de links do dia em que o painel foi criado).
 
-```js
-{
-  nome: "Grupo X",
-  cor:  "#2f4b8f",
-  subpastas: [
-    { nome: "Empresa A", links: [ { nome: "Sistema", url: "https://exemplo.com" } ] },
-    { nome: "Empresa B", links: [ { nome: "Painel",  url: "https://exemplo.com" } ] },
-  ]
-},
-```
+## Arquivos
 
-Todos os atalhos abrem em nova aba e aparecem também no painel lateral "Todos os links".
+| Arquivo | O que é |
+| --- | --- |
+| `index.html`, `extra/index.html` | Páginas públicas (só a estrutura; os links vêm do banco) |
+| `admin/index.html` | Painel de edição |
+| `assets/portal.css`, `assets/portal.js` | Visual e funcionamento das páginas públicas (cards, busca, painel "Todos os links") |
+| `assets/admin.css`, `assets/admin.js` | Visual e funcionamento do painel |
+| `assets/config.js` | Endereço do Supabase e chave pública (só permite ler) |
+| `dados/*.json` | Cópia de segurança dos links |
+| `img/` | Logos da FMG |
 
-## Funcionalidades
-
-- 🔍 Busca que filtra atalhos e departamentos em tempo real
-- 🌙 Tema claro/escuro automático (segue o sistema)
-- 📱 Layout responsivo (funciona em celular e desktop)
+O site é publicado no GitHub Pages pelo workflow `.github/workflows/pages.yml` a cada alteração no repositório.
